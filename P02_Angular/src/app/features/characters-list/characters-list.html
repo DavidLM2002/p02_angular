@@ -1,0 +1,90 @@
+<section aria-labelledby="list-title" role="region">
+  <h2 id="list-title" class="mb-3">Listado de SuperHeroes</h2>
+
+  @if (loading) {
+    <!-- Mecanismo 7: aria-live para mensajes dinámicos -->
+    <p class="alert alert-info" role="status" aria-live="polite">Cargando héroes…</p>
+  } @else {
+    @if (error) {
+      <!-- Mecanismo 7: aria-live para mensajes de error -->
+      <p class="alert alert-danger" role="alert" aria-live="assertive">{{ error }}</p>
+    } @else {
+      <div class="table-responsive">
+        <!-- Mecanismo 2: role="table" -->
+        <table class="table table-striped table-hover align-middle" role="table" aria-describedby="list-desc">
+          <caption id="list-desc">Primeros 9 héroes obtenidos por ID</caption>
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">Imagen</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Nombre completo</th>
+              <th scope="col">Publisher</th>
+              <th scope="col">Género</th>
+              <th scope="col">Power</th>
+              <th scope="col">Stats (JSON)</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (hero of heroes; track hero.id) {
+              <tr>
+                <!-- Mecanismo 1: alt en imágenes -->
+                <td>
+                  <img [src]="hero.image.url" [alt]="'Imagen de ' + hero.name" width="60" height="60">
+                </td>
+
+                <!-- Pipe 1: uppercase -->
+                <td class="fw-bold">{{ hero.name | uppercase }}</td>
+
+                <!-- Pipe 2: titlecase -->
+                <td>{{ (hero.biography.fullName | titlecase) || '—' }}</td>
+
+                <!-- Pipe 3: lowercase -->
+                <td>{{ (hero.biography.publisher | lowercase) || '—' }}</td>
+
+                <!-- Pipe 4: titlecase -->
+                <td>{{ (hero.biography.firstAppearance | titlecase) || '—' }}</td>
+
+                <!-- Power con barra de progreso -->
+                <td>
+                  <!-- Mecanismo 5: contraste y roles ARIA -->
+                  <div class="progress" style="height: 20px;">
+                    <div class="progress-bar bg-success text-white"
+                         role="progressbar"
+                         [style.width.%]="hero.powerstats.power"
+                         [attr.aria-valuenow]="hero.powerstats.power"
+                         aria-valuemin="0" aria-valuemax="100">
+                      {{ hero.powerstats.power }}
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Pipe 5: json -->
+                <td>
+                  <pre class="small">{{ hero.powerstats | json }}</pre>
+                </td>
+
+                <td>
+                  <!-- Mecanismo 3: aria-label en botón -->
+                  <!-- Mecanismo 4: tabindex para navegación -->
+                  <a class="btn btn-sm btn-primary"
+                     [routerLink]="['/characters', hero.id]"
+                     role="button"
+                     aria-label="Ver detalle del héroe {{ hero.name }}"
+                     tabindex="0">
+                    Ver detalle
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (!heroes.length) {
+        <p class="text-muted mt-3">No se encontraron héroes.</p>
+      }
+    }
+  }
+</section>
+

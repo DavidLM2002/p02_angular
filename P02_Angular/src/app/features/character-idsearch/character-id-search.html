@@ -1,0 +1,70 @@
+<section aria-labelledby="list-title" role="region">
+  <h2 id="list-title" class="mb-3">Listado de SuperHeroes (por publisher)</h2>
+
+  @if (loading) {
+    <!-- Mecanismo 7: aria-live para mensajes dinámicos -->
+    <div class="alert alert-info" role="status" aria-live="polite">
+      <div class="spinner-border spinner-border-sm me-2" role="img" aria-label="Cargando"></div>
+      Cargando héroes…
+    </div>
+  } @else {
+    @if (error) {
+      <!-- Mecanismo 7: aria-live para mensajes de error -->
+      <div class="alert alert-danger" role="alert" aria-live="assertive">
+        {{ error }}
+      </div>
+    } @else {
+      @if (heroes.length > 0) {
+        <!-- Mecanismo 8: uso de lista semántica -->
+        <div class="row" role="list">
+          @for (hero of heroes; track hero.id) {
+            <div class="col-md-4 mb-4" role="listitem">
+              <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                  <!-- Mecanismo 1: alt en imágenes -->
+                  <img [src]="hero.image.url" [alt]="'Imagen de ' + hero.name" class="img-fluid mb-2">
+
+                  <!-- Pipe 1: uppercase -->
+                  <h5 class="card-title">{{ hero.name | uppercase }}</h5>
+
+                  <!-- Pipe 2: titlecase -->
+                  <p class="card-text mb-1">
+                    <strong>Publisher:</strong> {{ (hero.biography.publisher | titlecase) || '—' }}
+                  </p>
+
+                  <!-- Pipe 3: lowercase -->
+                  <p class="card-text mb-1">
+                    <strong>Power:</strong> {{ (hero.powerstats.power | lowercase) || '—' }}
+                  </p>
+
+                  <!-- Pipe 4: titlecase -->
+                  <p class="card-text mb-1">
+                    <strong>Nombre completo:</strong> {{ (hero.biography.fullName | titlecase) || '—' }}
+                  </p>
+
+                  <p class="card-text mb-1">
+                    <strong>Género:</strong> {{ hero.appearance.gender || '—' }}
+                  </p>
+                </div>
+                <div class="card-footer text-end">
+                  <!-- Mecanismo 3: aria-label en botón -->
+                  <!-- Mecanismo 4: tabindex para navegación -->
+                  <a class="btn btn-sm btn-primary"
+                     [routerLink]="['/characters', hero.id]"
+                     role="button"
+                     aria-label="Ver detalle del héroe {{ hero.name }}"
+                     tabindex="0">
+                    Ver detalle →
+                  </a>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-muted mt-3">No se encontraron héroes.</p>
+      }
+    }
+  }
+</section>
+
